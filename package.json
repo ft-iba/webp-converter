@@ -1,0 +1,20 @@
+{
+  "name": "webp-converter",
+  "version": "1.0.0",
+  "description": "srcフォルダのjpg・pngをdistフォルダにWebP形式で生成。qualityも node convert.js 80 のように指定できます",
+  "main": "index.js",
+  "scripts": {
+    "start": "node convert.js",
+    "watch": "node convert-watch.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "sharp": "^0.33.4"
+  },
+  "devDependencies": {
+    "chokidar": "^3.6.0"
+  }
+}
