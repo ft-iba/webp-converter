@@ -13,11 +13,19 @@ const excludeFiles = [
   '.gitkeep',
 ];
 
-const includeExtension = [
-  '.jpg',
-  '.jpeg',
-  '.png',
-];
+// 画像のシグネチャ判定
+function detectImageType(buffer) {
+  if (buffer.length >= 3 && [0xFF, 0xD8, 0xFF].every((b, i) => buffer[i] === b)) {
+    return 'JPEG';
+  }
+  if (
+    buffer.length >= 8 &&
+    [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A].every((b, i) => buffer[i] === b)
+  ) {
+    return 'PNG';
+  }
+  return null;
+}
 
 // 入力フォルダ内のファイル一覧を取得
 fs.readdir(inputFolder, (err, files) => {
@@ -29,17 +37,26 @@ fs.readdir(inputFolder, (err, files) => {
   // 各ファイルに対して処理を行う
   files.forEach(file => {
     if (excludeFiles.includes(file)) return;
-    // ファイルの拡張子を取得
-    const extension = path.extname(file).toLowerCase();
 
-    // 拡張子が画像ファイルの場合のみ処理を行う
-    if (includeExtension.includes(extension)) {
-      const inputFilePath = path.join(inputFolder, file); // 入力ファイルのパス
-      const outputFileName = path.basename(file, path.extname(file)) + '.webp'; // 出力ファイルの名前
-      const outputFilePath = path.join(outputFolder, outputFileName); // 出力ファイルのパス
+    const inputFilePath = path.join(inputFolder, file); // 入力ファイルのパス
+    const outputFileName = path.basename(file, path.extname(file)) + '.webp'; // 出力ファイルの名前
+    const outputFilePath = path.join(outputFolder, outputFileName); // 出力ファイルのパス
+
+    // ファイルを読み込んでバッファで画像判定
+    fs.readFile(inputFilePath, (err, data) => {
+      if (err) {
+        console.error(`${file} の読み込み中にエラーが発生しました:`, err);
+        return;
+      }
+
+      const type = detectImageType(data);
+      if (!type) {
+        console.warn(`${file} は JPEG/PNG ではないため変換をスキップします。`);
+        return;
+      }
 
       // 画像をWebP形式に変換して出力フォルダに保存
-      sharp(inputFilePath)
+      sharp(data)
         .webp({ quality })
         .toFile(outputFilePath)
         .then(() => {
@@ -48,6 +65,6 @@ fs.readdir(inputFolder, (err, files) => {
         .catch(err => {
           console.error(`${file} の変換中にエラーが発生しました:`, err);
         });
-    }
+    });
   });
 });
