@@ -5,27 +5,22 @@ const sharp = require('sharp');
 // コマンドライン引数から quality の値を取得（デフォルトは 90）
 const quality = parseInt(process.argv[2], 10) || 90;
 
-const inputFolder = 'src'; // 入力フォルダのパス
-const outputFolder = 'dist'; // 出力フォルダのパス
+const inputFolder = 'src';
+const outputFolder = 'dist';
 
-const excludeFiles = [
-  '.DS_Store',
-  '.gitkeep',
-];
+const excludeFiles = ['.DS_Store', '.gitkeep'];
 
-// 画像のシグネチャ判定
+// 画像判定（JPEG / PNG）
 function detectImageType(buffer) {
-  if (buffer.length >= 3 && [0xFF, 0xD8, 0xFF].every((b, i) => buffer[i] === b)) {
-    return 'JPEG';
-  }
-  if (
-    buffer.length >= 8 &&
-    [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A].every((b, i) => buffer[i] === b)
-  ) {
-    return 'PNG';
-  }
+  if (buffer.length >= 3 && [0xFF, 0xD8, 0xFF].every((b, i) => buffer[i] === b)) return 'JPEG';
+  if (buffer.length >= 8 && [0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A].every((b,i)=>buffer[i]===b)) return 'PNG';
   return null;
 }
+
+if (fs.existsSync(outputFolder)) { // クリーンアップ
+  fs.rmSync(outputFolder, { recursive: true, force: true });
+}
+fs.mkdirSync(outputFolder, { recursive: true });
 
 // 入力フォルダ内のファイル一覧を取得
 fs.readdir(inputFolder, (err, files) => {
@@ -34,15 +29,12 @@ fs.readdir(inputFolder, (err, files) => {
     return;
   }
 
-  // 各ファイルに対して処理を行う
   files.forEach(file => {
     if (excludeFiles.includes(file)) return;
 
-    const inputFilePath = path.join(inputFolder, file); // 入力ファイルのパス
-    const outputFileName = path.basename(file, path.extname(file)) + '.webp'; // 出力ファイルの名前
-    const outputFilePath = path.join(outputFolder, outputFileName); // 出力ファイルのパス
+    const inputFilePath = path.join(inputFolder, file);
+    const baseName = path.basename(file, path.extname(file));
 
-    // ファイルを読み込んでバッファで画像判定
     fs.readFile(inputFilePath, (err, data) => {
       if (err) {
         console.error(`${file} の読み込み中にエラーが発生しました:`, err);
@@ -55,16 +47,19 @@ fs.readdir(inputFolder, (err, files) => {
         return;
       }
 
-      // 画像をWebP形式に変換して出力フォルダに保存
+      // --- WebP 出力 ---
       sharp(data)
         .webp({ quality })
-        .toFile(outputFilePath)
-        .then(() => {
-          console.log(`画質${quality}で ${file} の変換が完了しました。`);
-        })
-        .catch(err => {
-          console.error(`${file} の変換中にエラーが発生しました:`, err);
-        });
+        .toFile(path.join(outputFolder, baseName + '.webp'))
+        .then(() => console.log(`WebP: ${file} の変換完了`))
+        .catch(err => console.error(`WebP: ${file} の変換中にエラー`, err));
+
+      // --- AVIF 出力 ---
+      sharp(data)
+        .avif({ quality: 80 })
+        .toFile(path.join(outputFolder, baseName + '.avif'))
+        .then(() => console.log(`AVIF: ${file} の変換完了`))
+        .catch(err => console.error(`AVIF: ${file} の変換中にエラー`, err));
     });
   });
 });
