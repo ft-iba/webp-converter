@@ -55,11 +55,11 @@ fs.readdir(inputFolder, (err, files) => {
         .catch(err => console.error(`WebP: ${file} の変換中にエラー`, err));
 
       // --- AVIF 出力 ---
-      sharp(data)
-        .avif({ quality: 80 })
-        .toFile(path.join(outputFolder, baseName + '.avif'))
-        .then(() => console.log(`AVIF: ${file} の変換完了`))
-        .catch(err => console.error(`AVIF: ${file} の変換中にエラー`, err));
+      // sharp(data)
+      //   .avif({ quality: 80 })
+      //   .toFile(path.join(outputFolder, baseName + '.avif'))
+      //   .then(() => console.log(`AVIF: ${file} の変換完了`))
+      //   .catch(err => console.error(`AVIF: ${file} の変換中にエラー`, err));
     });
   });
 });

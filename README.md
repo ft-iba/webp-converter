@@ -5,20 +5,20 @@ srcフォルダのjpg・pngをdistフォルダにWebP形式で生成
 ## 初回のみ実行
 
 ```
-npm i
+pnpm i
 ```
 
 
 ## srcフォルダ内の画像をdistフォルダにWebP形式で生成
 
 ```
-npm run start
+pnpm start
 ```
 
 ## srcフォルダの画像をWebPに変換・フォルダ内を監視。変更があればdistフォルダにWebP形式で生成
 
 ```
-npm run watch
+pnpm watch
 ```
 
 qualityは指定なしで 90。

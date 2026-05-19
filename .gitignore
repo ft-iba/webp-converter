@@ -1,5 +1,6 @@
 dist/
-src/
+src/*
+!src/.gitkeep
 
 # dependencies
 node_modules/
